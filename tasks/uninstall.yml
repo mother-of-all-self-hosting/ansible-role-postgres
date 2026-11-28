@@ -46,6 +46,7 @@
               {{ postgres_container_network }}
           register: postgres_network_deletion_result
           changed_when: postgres_container_network in postgres_network_deletion_result.stdout
+          failed_when: postgres_network_deletion_result.rc != 0 and 'not found' not in postgres_network_deletion_result.stderr
 
 - name: Check existence of Postgres local data path
   ansible.builtin.stat:
