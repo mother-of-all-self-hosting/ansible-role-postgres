@@ -148,7 +148,7 @@
       changed_when: postgres_network_creation_result.rc == 0
       failed_when: postgres_network_creation_result.rc != 0 and 'already exists' not in postgres_network_creation_result.stderr
 
-- name: Ensure Postgres systemd service installed
+- name: Ensure Postgres systemd service is present
   ansible.builtin.template:
     src: "{{ role_path }}/templates/systemd/postgres.service.j2"
     dest: "{{ devture_systemd_docker_base_systemd_path }}/{{ postgres_identifier }}.service"
