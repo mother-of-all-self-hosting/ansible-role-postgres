@@ -124,12 +124,29 @@
     - cli-non-interactive
     - dump-all
 
-- name: Ensure Postgres container network is created
-  community.docker.docker_network:
-    enable_ipv6: "{{ devture_systemd_docker_base_ipv6_enabled }}"
-    name: "{{ postgres_container_network }}"
-    driver: bridge
-    driver_options: "{{ devture_systemd_docker_base_container_networks_driver_options }}"
+- name: Run if 'host' network is not specified to be used
+  when: postgres_container_network != 'host'
+  block:
+    - name: Ensure Postgres container network is created via community.docker.docker_network
+      when: devture_systemd_docker_base_container_network_creation_method == 'ansible-module'
+      community.docker.docker_network:
+        enable_ipv6: "{{ devture_systemd_docker_base_ipv6_enabled }}"
+        name: "{{ postgres_container_network }}"
+        driver: bridge
+        driver_options: "{{ devture_systemd_docker_base_container_networks_driver_options }}"
+      register: postgres_network_creation_result
+
+    - name: Ensure Postgres container network is created via ansible.builtin.command
+      when: devture_systemd_docker_base_container_network_creation_method == 'command'
+      ansible.builtin.command:
+        cmd: >-
+          {{ devture_systemd_docker_base_host_command_docker }} network create
+          {% if devture_systemd_docker_base_ipv6_enabled %}--ipv6{% endif %}
+          {{ devture_systemd_docker_base_container_networks_driver_options_string }}
+          {{ postgres_container_network }}
+      register: postgres_network_creation_result
+      changed_when: postgres_network_creation_result.rc == 0
+      failed_when: postgres_network_creation_result.rc != 0 and 'already exists' not in postgres_network_creation_result.stderr
 
 - name: Ensure Postgres systemd service installed
   ansible.builtin.template:
