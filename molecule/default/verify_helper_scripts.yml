@@ -117,7 +117,7 @@
           set -o pipefail
           && docker exec -i postgres sh -c 'zstd --stdout' > {{ postgres_verify_dump_directory }}/molecule-import-existing.sql.zst
         stdin: |
-          CREATE DATABASE molecule_import_existing;
+          CREATE DATABASE molecule_import_existing WITH TEMPLATE = template0;
           \c molecule_import_existing
           CREATE TABLE probe (value text);
           INSERT INTO probe VALUES ('molecule-import-existing-value');
