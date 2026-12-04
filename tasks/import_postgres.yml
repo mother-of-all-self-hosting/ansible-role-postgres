@@ -133,7 +133,7 @@
   vars:
     postgres_import_target_database_ignore_regex: >-
       {{
-        ('^CREATE DATABASE \\"?' ~ postgres_default_import_database ~ '\\"?\\s')
+        ('^CREATE DATABASE \"?' ~ postgres_default_import_database ~ '\"?\s')
         if (postgres_default_import_database is match('^[A-Za-z0-9_-]+$') and postgres_default_import_database not in postgres_import_databases_to_ignore)
         else ''
       }}
