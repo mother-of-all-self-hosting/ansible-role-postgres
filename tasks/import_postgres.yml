@@ -45,7 +45,7 @@
 # fail with "database already exists". Ignore it, just like the default and managed databases.
 - name: Ensure the database to import into is not re-created by the dump
   ansible.builtin.set_fact:
-    postgres_import_databases_to_ignore: "{{ (postgres_import_databases_to_ignore + [postgres_default_import_database]) | unique }}"
+    postgres_import_databases_to_ignore: "{{ (postgres_import_databases_to_ignore + [postgres_default_import_database]) | unique(case_sensitive=true) }}"
 
 # Actual import work
 
@@ -92,7 +92,7 @@
           '--set=dbname=' ~ postgres_default_import_database,
           '--host=127.0.0.1',
           '--port=5432',
-          '--dbname=postgres',
+          '--dbname=' ~ postgres_db_name,
         ]
       }}
     stdin: "SELECT 1 FROM pg_database WHERE datname = :'dbname';"
