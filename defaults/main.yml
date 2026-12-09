@@ -268,7 +268,7 @@ postgres_container_gid: "{{ postgres_gid }}"
 # Controls whether the container will be started with a read-only filesystem.
 postgres_container_read_only_enabled: true
 
-# Controls whether the container will be started with dropped privileges (`--cap-drop=ALL`)
+# Controls whether the container (and the import container used when upgrading) will be started with dropped privileges (`--cap-drop=ALL`)
 postgres_container_cap_drop_all_enabled: true
 
 # Controls whether the host's /etc/passwd file is mounted (as read-only) into the container (at /etc/passwd).

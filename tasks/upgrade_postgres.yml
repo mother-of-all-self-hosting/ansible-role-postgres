@@ -177,7 +177,7 @@
       {{ devture_systemd_docker_base_host_command_docker }} run --rm --name {{ postgres_identifier }}-import
       --log-driver=none
       --user={{ postgres_container_uid }}:{{ postgres_container_gid }}
-      --cap-drop=ALL
+      {{ '--cap-drop=ALL' if postgres_container_cap_drop_all_enabled else '' }}
       --network={{ postgres_container_network }}
       --env-file={{ postgres_base_path }}/env-postgres-psql
       --entrypoint={{ postgres_container_shell_path }}
