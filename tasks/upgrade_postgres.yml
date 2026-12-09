@@ -95,15 +95,17 @@
     daemon_reload: true
   with_items: "{{ postgres_systemd_services_to_stop_for_maintenance_list }}"
 
+# Not `postgres_ensure_started_result`: preparing managed databases (during the install below) registers that one too,
+# which would overwrite whether Postgres was stopped before the upgrade.
 - name: Ensure Postgres service is started
   ansible.builtin.service:
     name: "{{ postgres_identifier }}"
     state: started
     daemon_reload: true
-  register: postgres_ensure_started_result
+  register: postgres_upgrade_ensure_started_result
 
 - name: Wait a bit, so that Postgres can start
-  when: "postgres_ensure_started_result.changed | bool and (postgres_start_wait_time | int) > 0"
+  when: "postgres_upgrade_ensure_started_result.changed | bool and (postgres_start_wait_time | int) > 0"
   ansible.builtin.wait_for:
     timeout: "{{ postgres_start_wait_time }}"
   delegate_to: 127.0.0.1
@@ -224,7 +226,7 @@
     state: absent
 
 - name: Ensure Postgres is stopped (if it previously was)
-  when: "postgres_ensure_started_result.changed | bool"
+  when: "postgres_upgrade_ensure_started_result.changed | bool"
   ansible.builtin.service:
     name: "{{ postgres_identifier }}"
     state: stopped
