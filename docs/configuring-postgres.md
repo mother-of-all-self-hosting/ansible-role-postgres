@@ -242,6 +242,8 @@ Running the command migrates all databases, users, etc. on the Postgres server.
 
 **Running the command backs up the old Postgres data directory** automatically. When being backing up, the directory is by default renamed to `/postgres/data-auto-upgrade-backup` (or how you/your playbook specifies the path, e.g. `/mash/postgres/data-auto-upgrade-backup`). The auto-upgrade-backup directory stays around forever, until you **manually decide to delete it**.
 
+**Services which depend on the Postgres version** (like [Postgres Backup](https://github.com/mother-of-all-self-hosting/ansible-role-postgres-backup) and [BorgBackup](https://github.com/mother-of-all-self-hosting/ansible-role-backup_borg)) may need to be updated after the upgrade. To do that, run the [installation command](#installing) of your playbook again.
+
 There are several options which can be set to the command. See below for details.
 
 #### Flag: `postgres_auto_upgrade_backup_data_path`
